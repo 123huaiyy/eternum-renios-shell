@@ -52,7 +52,7 @@ echo "[2/5] Generating Ren'Py iOS Xcode project..."
 rm -rf "$XCODE_DIR"
 export SDL_VIDEODRIVER=dummy
 export SDL_AUDIODRIVER=dummy
-"$RENPY_SDK/renpy.sh" launcher ios_create "$PROJECT_DIR" "$XCODE_DIR"
+(cd "$RENPY_SDK" && ./renpy.sh "$RENPY_SDK/launcher" ios_create "$PROJECT_DIR" "$XCODE_DIR")
 
 echo "[3/5] Patching Xcode project, Info.plist, and base/main.py..."
 PATCH_ARGS=(
