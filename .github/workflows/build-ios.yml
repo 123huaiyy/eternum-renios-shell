@@ -19,6 +19,7 @@ jobs:
     runs-on: macos-latest
     env:
       RENPY_VERSION: "8.3.4"
+      WORK_DIR: "/tmp/eternum-ios-work"
 
     steps:
       - name: Checkout repository
@@ -33,8 +34,8 @@ jobs:
         id: cache-renpy
         uses: actions/cache@v4
         with:
-          path: build/renpy-${{ env.RENPY_VERSION }}-sdk
-          key: renpy-sdk-renios-${{ env.RENPY_VERSION }}
+          path: /tmp/eternum-ios-work/renpy-${{ env.RENPY_VERSION }}-sdk
+          key: renpy-sdk-renios-${{ env.RENPY_VERSION }}-v2
 
       - name: Build unsigned iOS shell IPA
         env:
@@ -49,7 +50,7 @@ jobs:
         run: |
           IPA_FILE=$(ls -1 dist/*.ipa | head -n 1)
           ls -lh "$IPA_FILE"
-          unzip -l "$IPA_FILE" | head -n 80
+          unzip -l "$IPA_FILE" | sort -k1 -rn | head -n 25
 
       - name: Upload iOS shell IPA artifact
         uses: actions/upload-artifact@v4

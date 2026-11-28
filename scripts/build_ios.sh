@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 RENPY_VERSION="${RENPY_VERSION:-8.3.4}"
-WORK_DIR="${WORK_DIR:-$PROJECT_DIR/build}"
+WORK_DIR="${WORK_DIR:-/tmp/eternum-ios-work}"
 RENPY_SDK="${RENPY_SDK:-$WORK_DIR/renpy-${RENPY_VERSION}-sdk}"
 XCODE_DIR="${XCODE_DIR:-$WORK_DIR/Eternum-xcode}"
 DIST_DIR="${DIST_DIR:-$PROJECT_DIR/dist}"
