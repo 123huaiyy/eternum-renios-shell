@@ -1,4 +1,4 @@
-# Minimal placeholder options.rpy for clean Ren'Py 8.3.4 iOS runtime shell build.
+# Minimal placeholder options.rpy for clean Ren'Py 8.6.2 iOS runtime shell build.
 define config.name = "Eternum"
 define build.name = "Eternum"
 define config.version = "0.9.5"

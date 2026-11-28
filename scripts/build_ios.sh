@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build native iOS .ipa for Eternum (永恒世界 0.9.5) on macOS using Ren'Py 8.3.4 + renios + Xcode.
+# Build native iOS .ipa for Eternum (永恒世界 0.9.5) on macOS using Ren'Py 8.6.2 + renios + Xcode.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-RENPY_VERSION="${RENPY_VERSION:-8.3.4}"
+RENPY_VERSION="${RENPY_VERSION:-8.6.2}"
 WORK_DIR="${WORK_DIR:-/tmp/eternum-ios-work}"
 RENPY_SDK="${RENPY_SDK:-$WORK_DIR/renpy-${RENPY_VERSION}-sdk}"
 XCODE_DIR="${XCODE_DIR:-$WORK_DIR/Eternum-xcode}"
@@ -20,19 +20,44 @@ EXPORT_OPTIONS_PLIST="${EXPORT_OPTIONS_PLIST:-}"
 
 mkdir -p "$WORK_DIR" "$DIST_DIR"
 
+download_file() {
+    local primary_url="$1"
+    local fallback_url="$2"
+    local out_path="$3"
+    curl -fL --retry 3 --retry-delay 2 "$primary_url" -o "$out_path" || {
+        if [ -n "$fallback_url" ]; then
+            curl -fL --retry 3 --retry-delay 2 "$fallback_url" -o "$out_path"
+        else
+            return 1
+        fi
+    }
+}
+
 download_renpy_sdk() {
     local sdk_tar="$WORK_DIR/renpy-${RENPY_VERSION}-sdk.tar.bz2"
     local renios_zip="$WORK_DIR/renpy-${RENPY_VERSION}-renios.zip"
+    local gh_tag=""
+    if [ "$RENPY_VERSION" = "8.6.2" ]; then
+        gh_tag="8.6.2.26112614"
+    fi
 
     if [ ! -x "$RENPY_SDK/renpy.sh" ]; then
         echo "[1/5] Downloading Ren'Py ${RENPY_VERSION} SDK..."
-        curl -fL "https://www.renpy.org/dl/${RENPY_VERSION}/renpy-${RENPY_VERSION}-sdk.tar.bz2" -o "$sdk_tar"
+        local sdk_fallback=""
+        if [ -n "$gh_tag" ]; then
+            sdk_fallback="https://github.com/renpy/renpy/releases/download/${gh_tag}/renpy-${RENPY_VERSION}-sdk.tar.bz2"
+        fi
+        download_file "https://www.renpy.org/dl/${RENPY_VERSION}/renpy-${RENPY_VERSION}-sdk.tar.bz2" "$sdk_fallback" "$sdk_tar"
         tar -xjf "$sdk_tar" -C "$WORK_DIR"
     fi
 
     if [ ! -f "$RENPY_SDK/renios/hash.txt" ]; then
         echo "[1/5] Downloading Ren'Py ${RENPY_VERSION} renios..."
-        curl -fL "https://www.renpy.org/dl/${RENPY_VERSION}/renpy-${RENPY_VERSION}-renios.zip" -o "$renios_zip"
+        local renios_fallback=""
+        if [ -n "$gh_tag" ]; then
+            renios_fallback="https://github.com/renpy/renpy/releases/download/${gh_tag}/renpy-${RENPY_VERSION}-renios.zip"
+        fi
+        download_file "https://www.renpy.org/dl/${RENPY_VERSION}/renpy-${RENPY_VERSION}-renios.zip" "$renios_fallback" "$renios_zip"
         local first_entry
         first_entry="$(unzip -Z1 "$renios_zip" | head -n 1)"
         if [[ "$first_entry" == renios/* ]]; then
@@ -61,7 +86,7 @@ PATCH_ARGS=(
     --display-name "$DISPLAY_NAME"
     --bundle-id "$BUNDLE_ID"
     --version "$APP_VERSION"
-    --min-ios "13.0"
+    --min-ios "15.0"
 )
 if [ -n "$TEAM_ID" ]; then
     PATCH_ARGS+=(--team-id "$TEAM_ID")

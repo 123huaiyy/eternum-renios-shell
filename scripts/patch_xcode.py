@@ -50,8 +50,20 @@ def patch_info_plist(xcode_dir: str, display_name: str, version: str) -> None:
     plist["LSSupportsOpeningDocumentsInPlace"] = True
     plist["UIRequiresFullScreen"] = True
     plist["UIStatusBarHidden"] = True
-    plist["UIViewControllerBasedStatusBarAppearance"] = False
+    plist.pop("UIViewControllerBasedStatusBarAppearance", None)
     plist["ITSAppUsesNonExemptEncryption"] = False
+    plist["UIApplicationSupportsIndirectInputEvents"] = True
+    plist["UIApplicationSceneManifest"] = {
+        "UIApplicationSupportsMultipleScenes": False,
+        "UISceneConfigurations": {
+            "UIWindowSceneSessionRoleApplication": [
+                {
+                    "UISceneConfigurationName": "SDLSceneConfiguration",
+                    "UISceneDelegateClassName": "SDLUIKitSceneDelegate",
+                },
+            ],
+        },
+    }
     plist["UISupportedInterfaceOrientations"] = [
         "UIInterfaceOrientationLandscapeRight",
         "UIInterfaceOrientationLandscapeLeft",
@@ -114,7 +126,7 @@ def main() -> None:
     parser.add_argument("--display-name", default="永恒世界", help="iOS Home Screen app name")
     parser.add_argument("--bundle-id", default="com.caribdis.eternum", help="iOS bundle identifier")
     parser.add_argument("--version", default="0.9.5", help="CFBundleShortVersionString")
-    parser.add_argument("--min-ios", default="13.0", help="Minimum IPHONEOS_DEPLOYMENT_TARGET")
+    parser.add_argument("--min-ios", default="15.0", help="Minimum IPHONEOS_DEPLOYMENT_TARGET")
     parser.add_argument("--team-id", default=None, help="Optional Apple Developer Team ID")
     args = parser.parse_args()
 

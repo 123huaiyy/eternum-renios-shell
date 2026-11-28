@@ -92,7 +92,6 @@ def path_to_saves(gamedir, save_directory=None): # type: (str, str|None) -> str
 
     if save_directory is None:
         save_directory = renpy.config.save_directory
-        save_directory = renpy.exports.fsencode(save_directory) # type: ignore
 
     def test_writable(d):
         try:

@@ -1,4 +1,4 @@
-name: Build Ren'Py 8.3.4 iOS Shell IPA
+name: Build Ren'Py 8.6.2 iOS Shell IPA
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
   build-ios:
     runs-on: macos-latest
     env:
-      RENPY_VERSION: "8.3.4"
+      RENPY_VERSION: "8.6.2"
       WORK_DIR: "/tmp/eternum-ios-work"
 
     steps:
@@ -30,12 +30,12 @@ jobs:
           xcodebuild -version
           python3 --version
 
-      - name: Cache Ren'Py 8.3.4 SDK & renios
+      - name: Cache Ren'Py 8.6.2 SDK & renios
         id: cache-renpy
         uses: actions/cache@v4
         with:
           path: /tmp/eternum-ios-work/renpy-${{ env.RENPY_VERSION }}-sdk
-          key: renpy-sdk-renios-${{ env.RENPY_VERSION }}-v2
+          key: renpy-sdk-renios-${{ env.RENPY_VERSION }}-v3
 
       - name: Build unsigned iOS shell IPA
         env:
@@ -46,15 +46,18 @@ jobs:
           chmod +x scripts/build_ios.sh
           bash scripts/build_ios.sh
 
-      - name: Inspect IPA layout
+      - name: Inspect IPA layout & Info.plist
         run: |
           IPA_FILE=$(ls -1 dist/*.ipa | head -n 1)
           ls -lh "$IPA_FILE"
           unzip -l "$IPA_FILE" | sort -k1 -rn | head -n 25
+          PLIST_TMP="/tmp/extracted_Info.plist"
+          unzip -p "$IPA_FILE" "Payload/*.app/Info.plist" > "$PLIST_TMP"
+          plutil -p "$PLIST_TMP"
 
       - name: Upload iOS shell IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: eternum-renios-8.3.4-shell-unsigned-ipa
+          name: eternum-renios-8.6.2-shell-unsigned-ipa
           path: dist/*.ipa
           retention-days: 14
