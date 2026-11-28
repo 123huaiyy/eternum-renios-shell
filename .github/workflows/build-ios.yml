@@ -1,0 +1,59 @@
+name: Build Ren'Py 8.3.4 iOS Shell IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "iOS Bundle Identifier"
+        required: false
+        default: "com.caribdis.eternum"
+      display_name:
+        description: "iOS App Display Name"
+        required: false
+        default: "永恒世界"
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    env:
+      RENPY_VERSION: "8.3.4"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check build environment
+        run: |
+          xcodebuild -version
+          python3 --version
+
+      - name: Cache Ren'Py 8.3.4 SDK & renios
+        id: cache-renpy
+        uses: actions/cache@v4
+        with:
+          path: build/renpy-${{ env.RENPY_VERSION }}-sdk
+          key: renpy-sdk-renios-${{ env.RENPY_VERSION }}
+
+      - name: Build unsigned iOS shell IPA
+        env:
+          BUNDLE_ID: ${{ github.event.inputs.bundle_id || 'com.caribdis.eternum' }}
+          DISPLAY_NAME: ${{ github.event.inputs.display_name || '永恒世界' }}
+          SIGN_MODE: "unsigned"
+        run: |
+          chmod +x scripts/build_ios.sh
+          bash scripts/build_ios.sh
+
+      - name: Inspect IPA layout
+        run: |
+          IPA_FILE=$(ls -1 dist/*.ipa | head -n 1)
+          ls -lh "$IPA_FILE"
+          unzip -l "$IPA_FILE" | head -n 80
+
+      - name: Upload iOS shell IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eternum-renios-8.3.4-shell-unsigned-ipa
+          path: dist/*.ipa
+          retention-days: 14

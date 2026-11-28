@@ -1,0 +1,14 @@
+build/
+dist/
+*.ipa
+*.xcarchive
+*.tar.bz2
+*.zip
+__pycache__/
+*.pyc
+game/cache/
+game/saves/
+game/**/*.rpyc
+game/**/*.rpymc
+game/**/*.rpyb
+.DS_Store
